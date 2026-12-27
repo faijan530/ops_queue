@@ -136,9 +136,9 @@ export default function Home() {
         throw new Error(data.error || "Assignment failed");
       }
 
-      setSuccess(
-        `Assignment complete. ${data.assignedCount} assigned, ${data.unassignedCount} remaining.`
-      );
+    setSuccess(
+  `Assignment complete: ${data.assignedCount} newly assigned, ${data.unassignedCount} still unassigned.`
+);
 
       await refreshQueue();
     } catch (error) {
