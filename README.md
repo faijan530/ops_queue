@@ -1,4 +1,3 @@
-
 # Ops Queue
 
 A small full-stack application for managing operational requests
@@ -69,12 +68,12 @@ application first accesses the database.
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | /api/agents | List agents |
-| GET | /api/requests | List requests with assignment details |
-| POST | /api/requests | Create a new request |
-| POST | /api/assignments/run | Run automatic assignment |
+| Method | Endpoint             | Description                           |
+| ------ | -------------------- | ------------------------------------- |
+| GET    | /api/agents          | List agents                           |
+| GET    | /api/requests        | List requests with assignment details |
+| POST   | /api/requests        | Create a new request                  |
+| POST   | /api/assignments/run | Run automatic assignment              |
 
 ## Assignment Rules
 
@@ -137,6 +136,6 @@ persistence and concurrent API requests.
 
 ## Completion
 
-Time spent: [8 hours]
+Time spent: [6 hours]
 
 Incomplete items: [None]
