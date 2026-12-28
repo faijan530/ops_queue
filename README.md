@@ -1,36 +1,142 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# Ops Queue
 
-First, run the development server:
+A small full-stack application for managing operational requests
+and assigning them to agents based on skills, priority and capacity.
+
+## Tech Stack
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- PostgreSQL
+- Prisma ORM
+- Zod
+- Vitest
+
+## Features
+
+- Persistent request and agent data
+- Automatic seed data initialization
+- Request creation with input validation
+- Priority and assignment filters
+- Deterministic request assignment
+- Unassigned reason tracking
+- Responsive queue interface
+- Automated tests
+
+## Local Setup
+
+Prerequisites:
+
+- Node.js
+- npm
+- Local PostgreSQL instance
+
+Clone the repository:
+
+```bash
+git clone https://github.com/faijan530/ops_queue.git
+cd ops_queue
+npm ci
+```
+
+Create a PostgreSQL database named `ops_queue`.
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/ops_queue?schema=public"
+```
+
+Apply migrations and generate the Prisma client:
+
+```bash
+npx prisma migrate deploy
+npx prisma generate
+```
+
+Start the application:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The supplied seed data is initialized automatically when the
+application first accesses the database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Endpoints
 
-## Learn More
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /api/agents | List agents |
+| GET | /api/requests | List requests with assignment details |
+| POST | /api/requests | Create a new request |
+| POST | /api/assignments/run | Run automatic assignment |
 
-To learn more about Next.js, take a look at the following resources:
+## Assignment Rules
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Requests are processed by priority, creation timestamp and ID.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Only unassigned requests are considered. An agent must have the
+required skill and sufficient remaining capacity.
 
-## Deploy on Vercel
+The eligible agent with the highest remaining capacity after
+assignment is selected. Ties are resolved using the lowest agent ID.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+If assignment is not possible, the request remains visible with
+either `no_matching_skill` or `no_capacity`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Existing assignments are never modified by subsequent runs.
+
+## Testing
+
+Run automated tests:
+
+```bash
+npm test
+```
+
+Run linting and production build:
+
+```bash
+npm run lint
+npm run build
+```
+
+Tests cover skill matching, capacity limits, ordering, tie-breaking,
+existing assignments, idempotent reruns and request validation.
+
+## Design Notes
+
+PostgreSQL was selected as a local persistent data store.
+The data model contains two entities: Agent and Request.
+An agent can have multiple assigned requests.
+
+Remaining capacity is calculated from existing assignments
+rather than stored as a separate database field.
+
+Assignment logic is separated from the API and database layer
+so it can be tested independently. Database updates are performed
+inside a transaction to protect against conflicting assignment runs.
+
+Seed records are inserted using their original IDs. Duplicate
+records are skipped so existing data is preserved.
+
+The application assumes that assigned requests continue to consume
+agent capacity, as specified in the assessment.
+
+With more time, I would add integration tests for database
+persistence and concurrent API requests.
+
+## Screenshot
+
+![Ops Queue](screenshot.png)
+
+## Completion
+
+Time spent: [8 hours]
+
+Incomplete items: [None]
